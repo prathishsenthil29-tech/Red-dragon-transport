@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Red Dragon Travels</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  color:white;
+  text-align:center;
+
+  /* 🔥 BUS BACKGROUND */
+  background: url("bus.png") no-repeat center center fixed;
+  background-size: cover;
+}
+
+/* DARK OVERLAY */
+.overlay{
+  background: rgba(0,0,0,0.75);
+  min-height:100vh;
+  padding:20px;
+}
+
+/* PAGES */
+.page{display:none;}
+.active{display:block;}
+
+button{
+  padding:10px 20px;
+  margin:10px;
+  background:red;
+  color:white;
+  border:none;
+  cursor:pointer;
+  border-radius:5px;
+}
+
+input{
+  padding:10px;
+  margin:10px;
+  border-radius:5px;
+  border:none;
+}
+
+/* 🔥 LOGO STYLE */
+.logo{
+  width:120px;
+  margin:auto;
+  display:block;
+}
+
+/* BUS LAYOUT */
+.bus{
+  width:340px;
+  margin:auto;
+  padding:20px;
+  border:3px solid red;
+  border-radius:25px;
+  background:rgba(0,0,0,0.8);
+  display:grid;
+  grid-template-columns:repeat(5,55px);
+  gap:10px;
+}
+
+/* SEATS */
+.seat{
+  width:50px;
+  height:50px;
+  background:#333;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  border-radius:5px;
+  transition:0.3s;
+}
+
+.seat:hover{
+  transform:scale(1.1);
+}
+
+.selected{
+  background:green;
+}
+
+.gap{
+  background:transparent;
+}
+
+img.qr{
+  width:200px;
+  border-radius:10px;
+}
+
+h1{
+  color:red;
+}
+</style>
+</head>
+
+<body>
+
+<div class="overlay">
+
+<h1>Red Dragon Travels</h1>
+
+<!-- 🔥 YOUR LOGO -->
+<img src="logo.png" class="logo">
+
+<!-- 🔍 SEARCH PAGE -->
+<div id="page1" class="page active">
+  <h2>Search Bus</h2>
+  <input id="from" placeholder="From">
+  <input id="to" placeholder="To"><br>
+  <button onclick="searchBus()">Search</button>
+  <p id="result"></p>
+</div>
+
+<!-- 🪑 SEAT PAGE -->
+<div id="page2" class="page">
+  <h2>Select Seats</h2>
+  <div class="bus" id="busLayout"></div>
+  <button onclick="goPayment()">Next</button>
+</div>
+
+<!-- 💳 PAYMENT PAGE -->
+<div id="page3" class="page">
+  <h2>Payment</h2>
+
+  <p id="route"></p>
+  <p id="seats"></p>
+
+  <!-- 🔥 QR -->
+  <img src="qr.jpg" class="qr">
+
+  <p>UPI: 7502880486</p>
+
+  <input type="file" id="proof"><br>
+
+  <button onclick="confirmPayment()">Confirm Payment</button>
+</div>
+
+<!-- 🎟 TICKET PAGE -->
+<div id="page4" class="page">
+  <h2>🎟 Ticket Confirmed</h2>
+
+  <p id="finalRoute"></p>
+  <p id="finalSeats"></p>
+
+  <p>Contact: 7502880486</p>
+</div>
+
+</div>
+
+<script>
+
+// ROUTES
+const routes = [
+  {from:"karur", to:"chennai", time:"9:00 PM"},
+  {from:"chennai", to:"karur", time:"10:00 PM"},
+  {from:"bangalore", to:"kerala", time:"8:30 PM"},
+  {from:"trichy", to:"coimbatore", time:"7:00 PM"},
+  {from:"erode", to:"salem", time:"6:30 PM"},
+  {from:"salem", to:"erode", time:"5:30 PM"}
+];
+
+let selectedSeats = [];
+let currentRoute = "";
+
+// PAGE SWITCH
+function showPage(id){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+// SEARCH
+function searchBus(){
+  let from=document.getElementById("from").value.trim().toLowerCase();
+  let to=document.getElementById("to").value.trim().toLowerCase();
+
+  let found=routes.find(r=>r.from===from && r.to===to);
+
+  if(found){
+    currentRoute = `${from.toUpperCase()} → ${to.toUpperCase()} (${found.time})`;
+    showPage("page2");
+    createSeats();
+  } else {
+    document.getElementById("result").innerText="No buses available";
+  }
+}
+
+// CREATE SEATS
+function createSeats(){
+  let bus=document.getElementById("busLayout");
+  bus.innerHTML="";
+  selectedSeats=[];
+
+  let seatNum=1;
+
+  for(let i=0;i<10;i++){
+
+    for(let j=0;j<2;j++){
+      let s=document.createElement("div");
+      s.className="seat";
+      s.innerText=seatNum++;
+
+      s.onclick=()=>{
+        s.classList.toggle("selected");
+
+        if(selectedSeats.includes(s.innerText)){
+          selectedSeats=selectedSeats.filter(x=>x!==s.innerText);
+        } else {
+          selectedSeats.push(s.innerText);
+        }
+      };
+
+      bus.appendChild(s);
+    }
+
+    let gap=document.createElement("div");
+    gap.className="gap";
+    bus.appendChild(gap);
+
+    for(let j=0;j<2;j++){
+      let s=document.createElement("div");
+      s.className="seat";
+      s.innerText=seatNum++;
+
+      s.onclick=()=>{
+        s.classList.toggle("selected");
+
+        if(selectedSeats.includes(s.innerText)){
+          selectedSeats=selectedSeats.filter(x=>x!==s.innerText);
+        } else {
+          selectedSeats.push(s.innerText);
+        }
+      };
+
+      bus.appendChild(s);
+    }
+
+    let gap2=document.createElement("div");
+    gap2.className="gap";
+    bus.appendChild(gap2);
+  }
+}
+
+// PAYMENT
+function goPayment(){
+  if(selectedSeats.length===0){
+    alert("Select seats first");
+    return;
+  }
+
+  document.getElementById("route").innerText="Route: "+currentRoute;
+  document.getElementById("seats").innerText="Seats: "+selectedSeats.join(", ");
+
+  showPage("page3");
+}
+
+// CONFIRM
+function confirmPayment(){
+  let file=document.getElementById("proof").files[0];
+
+  if(!file){
+    alert("Upload payment screenshot");
+    return;
+  }
+
+  document.getElementById("finalRoute").innerText="Route: "+currentRoute;
+  document.getElementById("finalSeats").innerText="Seats: "+selectedSeats.join(", ");
+
+  showPage("page4");
+
+  let msg=`New Booking\n${currentRoute}\nSeats: ${selectedSeats.join(", ")}`;
+  window.open("https://wa.me/917502880486?text="+encodeURIComponent(msg));
+}
+
+</script>
+
+</body>
+</html>
